@@ -1,0 +1,13 @@
+{
+  "name": "medread-clear",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Privacy-first offline lab-panel literacy and doctor-visit question prep studio",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="description" content="MedRead Clear is a privacy-first offline lab-panel literacy and doctor-visit question preparation studio.">
+  <title>MedRead Clear — Offline Lab Literacy Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="hero">
+    <div class="hero__inner">
+      <div class="hero__topline">
+        <span class="privacy-badge" aria-label="Privacy badge: one hundred percent local, zero network">
+          <span class="privacy-badge__icon" aria-hidden="true">●</span>
+          100% local · zero network
+        </span>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+          <span aria-hidden="true" id="themeIcon">◐</span>
+          <span id="themeLabel">Dark theme</span>
+        </button>
+      </div>
+
+      <div class="hero__grid">
+        <div>
+          <p class="eyebrow">Code for Humanity · Healthcare Literacy + Education + Web</p>
+          <h1>MedRead Clear</h1>
+          <p class="hero__lede">A privacy-first offline studio that turns common lab-panel numbers into plain language, visual context, and better questions for your next clinician visit.</p>
+        </div>
+        <div class="hero-card" aria-label="Studio principles">
+          <div class="hero-card__row"><span aria-hidden="true">▣</span><strong>No uploads</strong><span>Everything runs in this browser tab.</span></div>
+          <div class="hero-card__row"><span aria-hidden="true">◈</span><strong>Plain language</strong><span>Explanations aim for a sixth-grade reading level.</span></div>
+          <div class="hero-card__row"><span aria-hidden="true">✓</span><strong>Visit-ready</strong><span>Flagged markers become a printable checklist.</span></div>
+        </div>
+      </div>
+
+      <p class="disclaimer"><strong>Educational literacy tool only — not medical advice or diagnosis.</strong> Lab reference ranges vary. Use the range printed on your original report and discuss results with a qualified healthcare professional.</p>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section section--input" aria-labelledby="inputHeading">
+      <div class="section-heading">
+        <p class="eyebrow">Step 1</p>
+        <h2 id="inputHeading">Paste a report or load a learning panel</h2>
+        <p>De-identify your text before pasting: remove names, dates of birth, medical record numbers, and other identifiers.</p>
+      </div>
+
+      <div class="input-layout">
+        <article class="panel input-card">
+          <div class="panel__header">
+            <div>
+              <h3>Lab text input</h3>
+              <p>Accepted formats include <code>Hemoglobin: 10.4 g/dL</code>, tabs, commas, or pasted table rows.</p>
+            </div>
+            <span class="mini-badge" id="inputCountBadge">0 markers</span>
+          </div>
+
+          <label class="sr-only" for="labInput">Paste lab panel text</label>
+          <textarea id="labInput" spellcheck="false" rows="15" placeholder="Example&#10;CBC&#10;WBC: 6.1 10^3/uL&#10;Hemoglobin: 14.1 g/dL&#10;Platelets: 245 10^3/uL&#10;&#10;CMP&#10;Glucose: 92 mg/dL"></textarea>
+
+          <div class="button-row">
+            <button class="button button--primary" id="analyzeBtn" type="button">Analyze locally</button>
+            <button class="button" id="clearBtn" type="button">Clear local text</button>
+            <button class="button" id="formatBtn" type="button">Show format guide</button>
+          </div>
+
+          <div class="format-guide" id="formatGuide" hidden>
+            <h4>Format guide</h4>
+            <ul>
+              <li>One marker per line works best.</li>
+              <li>Names can use common abbreviations such as WBC, Hgb, BUN, LDL, or HDL.</li>
+              <li>Units are optional for standard units. mg/dL and mmol/L are recognized where conversion is defined.</li>
+              <li>Reference intervals in parentheses are ignored so the reported value is not parsed twice.</li>
+              <li>If a marker appears twice, the first value is kept and a warning is shown.</li>
+            </ul>
+          </div>
+
+          <div class="messages" id="messages" aria-live="polite"></div>
+        </article>
+
+        <aside class="panel sample-panel" aria-labelledby="samplesHeading">
+          <div class="panel__header">
+            <div>
+              <h3 id="samplesHeading">Educational sample panels</h3>
+              <p>Four realistic de-identified panels for practice and demonstration.</p>
+            </div>
+          </div>
+          <div class="sample-list" id="sampleList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="resultsHeading">
+      <div class="section-heading section-heading--split">
+        <div>
+          <p class="eyebrow">Step 2</p>
+          <h2 id="resultsHeading">Read the panel in context</h2>
+          <p>Each marker shows the exact value position relative to the educational adult reference band. Status is always communicated with text and a shape, not color alone.</p>
+        </div>
+        <div class="results-controls" aria-label="Result display controls">
+          <label class="switch">
+            <input type="checkbox" id="metricToggle">
+            <span>Show mmol/L where available</span>
+          </label>
+        </div>
+      </div>
+      <div class="summary-strip" id="summaryStrip" aria-live="polite"></div>
+      <div class="results-container" id="resultsContainer"></div>
+    </section>
+
+    <section class="section section--questions" aria-labelledby="questionsHeading">
+      <div class="section-heading section-heading--split">
+        <div>
+          <p class="eyebrow">Step 3</p>
+          <h2 id="questionsHeading">Build the doctor-visit question checklist</h2>
+          <p>Questions are generated only for flagged markers, in deterministic panel order. Uncheck anything you do not want to export.</p>
+        </div>
+        <label class="select-label" for="questionLanguage">Checklist language
+          <select id="questionLanguage">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="both">English + Español</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="question-layout">
+        <article class="panel checklist-panel">
+          <div id="checklistOutput" aria-live="polite"></div>
+        </article>
+        <aside class="panel export-panel" aria-labelledby="exportHeading">
+          <h3 id="exportHeading">Export locally</h3>
+          <p>Files are generated in this browser tab. Nothing is uploaded or sent anywhere.</p>
+          <div class="export-grid">
+            <button class="button button--primary" id="copyMarkdownBtn" type="button">Copy Markdown</button>
+            <button class="button" id="downloadMarkdownBtn" type="button">Download .md</button>
+            <button class="button" id="downloadJsonBtn" type="button">Download .json</button>
+            <button class="button" id="printBtn" type="button">Print checklist</button>
+          </div>
+          <div class="export-note">
+            <strong>Before a visit:</strong> bring the original lab report, medicines and supplements list, symptoms timeline, and any questions about urgent warning signs.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="glossaryHeading">
+      <div class="section-heading section-heading--split">
+        <div>
+          <p class="eyebrow">Shared language</p>
+          <h2 id="glossaryHeading">Bilingual glossary</h2>
+          <p>Common lab terms in English and Spanish so families can talk about terminology together.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Glossary language display">
+          <button type="button" data-glossary-mode="en" aria-pressed="false">English</button>
+          <button type="button" data-glossary-mode="es" aria-pressed="false">Español</button>
+          <button type="button" data-glossary-mode="both" aria-pressed="true">Both</button>
+        </div>
+      </div>
+      <div class="glossary-search">
+        <label for="glossarySearch">Search glossary</label>
+        <input id="glossarySearch" type="search" placeholder="Try anemia, glucosa, platelets…" autocomplete="off">
+      </div>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </section>
+
+    <section class="section section--safety" aria-labelledby="safetyHeading">
+      <div class="safety-card">
+        <div>
+          <p class="eyebrow">Safety boundary</p>
+          <h2 id="safetyHeading">What MedRead Clear does — and does not do</h2>
+        </div>
+        <div class="safety-grid">
+          <div>
+            <h3>It does</h3>
+            <ul>
+              <li>Explain common lab markers in plain language.</li>
+              <li>Show whether a value is inside or outside a broad educational adult band.</li>
+              <li>Help prepare calm questions for a licensed clinician.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>It does not</h3>
+            <ul>
+              <li>Diagnose disease or calculate personal medical risk.</li>
+              <li>Replace the reference range on the original lab report.</li>
+              <li>Handle emergencies, severe symptoms, or urgent clinical decisions.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="printSheet" class="print-sheet" aria-hidden="true"></section>
+
+  <footer class="footer">
+    <p><strong>MedRead Clear</strong> · Educational literacy tool only — not medical advice or diagnosis.</p>
+    <p>Static, dependency-free, and local by design. No analytics, trackers, CDNs, forms, or network requests.</p>
+  </footer>
+
+  <script src="./src/file_fallback.js"></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
